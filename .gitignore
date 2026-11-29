@@ -1,0 +1,35 @@
+# Віртуальні середовища
+.venv/
+venv/
+env/
+ENV/
+
+# Кеш та скомпільовані файли Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+
+# Збірка пакета та метадані
+build/
+dist/
+*.egg-info/
+.eggs/
+
+# Тести та покриття коду
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Лінтери та кеш інструментів
+.ruff_cache/
+.mypy_cache/
+
+# Jupyter Notebook
+.ipynb_checkpoints/
+
+# Налаштування IDE та ОС
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
