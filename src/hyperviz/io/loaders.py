@@ -1,4 +1,3 @@
-
 """Load hypergraphs from CSV and JSON files."""
 
 import csv
@@ -100,19 +99,14 @@ def load_hypergraph_from_csv(path: str | Path) -> Hypergraph:
             raise ValueError("CSV file must contain a header.")
 
         if not required.issubset(reader.fieldnames):
-            raise ValueError(
-                "CSV must contain edge_id and node_id columns."
-            )
+           raise ValueError("CSV must contain edge_id and node_id columns.")
 
         for row_number, row in enumerate(reader, start=2):
             edge_id = row.get("edge_id")
             node_id = row.get("node_id")
 
             if not edge_id or not node_id:
-                raise ValueError(
-                    f"Missing edge_id or node_id at row {row_number}."
-                )
-
+               raise ValueError(f"Missing edge_id or node_id at row {row_number}.")
             edges.setdefault(edge_id, []).append(node_id)
 
             weight_value = row.get("weight")
@@ -124,14 +118,10 @@ def load_hypergraph_from_csv(path: str | Path) -> Hypergraph:
                     else 1.0
                 )
             except ValueError as exc:
-                raise ValueError(
-                    f"Invalid weight at row {row_number}."
-                ) from exc
+                raise ValueError(f"Invalid weight at row {row_number}.") from exc
 
             if edge_id in weights and weights[edge_id] != weight:
-                raise ValueError(
-                    f"Inconsistent weights for edge '{edge_id}'."
-                )
+                raise ValueError(f"Inconsistent weights for edge '{edge_id}'.")
 
             weights[edge_id] = weight
 
@@ -176,7 +166,4 @@ def load_hypergraph(
     if file_format == "csv":
         return load_hypergraph_from_csv(path)
 
-    raise ValueError(
-        f"Unsupported file format: {file_format}. "
-        "Supported formats are CSV and JSON."
-    )
+    raise ValueError(f"Unsupported file format: {file_format}. Supported formats are CSV and JSON.")
