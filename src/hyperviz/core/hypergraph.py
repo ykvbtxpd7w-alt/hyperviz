@@ -1,4 +1,3 @@
-
 """Core data structure for representing mathematical hypergraphs."""
 
 from __future__ import annotations
