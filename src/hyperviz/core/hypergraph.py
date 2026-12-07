@@ -1,4 +1,4 @@
-
+ruff format . && ruff check --fix . && python -m pytest
 """Core data structure for representing mathematical hypergraphs."""
 
 from __future__ import annotations
