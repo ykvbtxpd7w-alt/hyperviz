@@ -39,11 +39,7 @@ def clique_projection(hg, weighted: bool = False) -> nx.Graph:
                 else:
                     graph[u][v]["weight"] += 1
             else:
-                graph.add_edge(
-                    u,
-                    v,
-                    weight=edge_weight if weighted else 1
-                )
+graph.add_edge(u, v, weight=edge_weight if weighted else 1)
 
     return graph
 
