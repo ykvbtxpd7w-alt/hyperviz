@@ -166,4 +166,7 @@ def load_hypergraph(
     if file_format == "csv":
         return load_hypergraph_from_csv(path)
 
-    raise ValueError(f"Unsupported file format: {file_format}. Supported formats are CSV and JSON.")
+        raise ValueError(
+        f"Unsupported file format: {file_format}. "
+        "Supported formats are CSV and JSON."
+    )
