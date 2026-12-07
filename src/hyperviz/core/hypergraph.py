@@ -3,8 +3,8 @@
 
 from __future__ import annotations
 
-from collections.abc import Hashable, Iterable, Mapping
 import math
+from collections.abc import Hashable, Iterable, Mapping
 
 import numpy as np
 from scipy.sparse import csr_matrix
