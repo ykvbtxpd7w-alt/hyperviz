@@ -99,10 +99,7 @@ class Hypergraph:
     @property
     def edges(self) -> dict[EdgeId, set[NodeId]]:
         """Return a copy of the hyperedge mapping."""
-        return {
-            edge_id: set(nodes)
-            for edge_id, nodes in self._edges.items()
-        }
+        return {edge_id: set(nodes) for edge_id, nodes in self._edges.items()}
 
     @property
     def weights(self) -> dict[EdgeId, float]:
@@ -127,9 +124,7 @@ class Hypergraph:
         if not isinstance(weighted, bool):
             raise TypeError("weighted must be a boolean")
 
-        node_positions = {
-            node: index for index, node in enumerate(self._nodes)
-        }
+        node_positions = {node: index for index, node in enumerate(self._nodes)}
 
         rows = []
         columns = []
@@ -192,7 +187,4 @@ class Hypergraph:
 
     def __repr__(self) -> str:
         """Return a readable representation of the hypergraph."""
-        return (
-            f"Hypergraph(nodes={len(self._nodes)}, "
-            f"edges={len(self._edges)})"
-        )
+        return f"Hypergraph(nodes={len(self._nodes)}, edges={len(self._edges)})"
