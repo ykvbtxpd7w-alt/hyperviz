@@ -106,7 +106,9 @@ def load_hypergraph_from_csv(path: str | Path) -> Hypergraph:
             node_id = row.get("node_id")
 
             if not edge_id or not node_id:
-                       raise ValueError(f"Missing edge_id or node_id at row {row_number}.")
+                raise ValueError(
+                    f"Missing edge_id or node_id at row {row_number}."
+                )
             edges.setdefault(edge_id, []).append(node_id)
 
             weight_value = row.get("weight")
