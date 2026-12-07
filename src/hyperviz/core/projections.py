@@ -43,7 +43,6 @@ def clique_projection(hg, weighted: bool = False) -> nx.Graph:
     return graph
 
 
-
 def bipartite_projection(hg) -> nx.Graph:
     """
     Convert a hypergraph into its bipartite representation.
