@@ -96,19 +96,17 @@ def load_hypergraph_from_csv(path: str | Path) -> Hypergraph:
         required = {"edge_id", "node_id"}
 
         if reader.fieldnames is None:
-               raise ValueError("CSV file must contain a header.")
+            raise ValueError("CSV file must contain a header.")
 
         if not required.issubset(reader.fieldnames):
-                   raise ValueError("CSV must contain edge_id and node_id columns.")
+            raise ValueError("CSV must contain edge_id and node_id columns.")
 
         for row_number, row in enumerate(reader, start=2):
             edge_id = row.get("edge_id")
             node_id = row.get("node_id")
 
             if not edge_id or not node_id:
-                raise ValueError(
-                    f"Missing edge_id or node_id at row {row_number}."
-                )
+                raise ValueError(f"Missing edge_id or node_id at row {row_number}.")
             edges.setdefault(edge_id, []).append(node_id)
 
             weight_value = row.get("weight")
