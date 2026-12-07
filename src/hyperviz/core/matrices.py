@@ -13,9 +13,7 @@ def incidence_matrix(hg, weighted: bool = False) -> csr_matrix:
     return hg.incidence_matrix(weighted=weighted)
 
 
-def bipartite_adjacency_matrix(
-    hg, weighted: bool = False
-) -> csr_matrix:
+def bipartite_adjacency_matrix(hg, weighted: bool = False) -> csr_matrix:
     """Build the adjacency matrix of the bipartite representation."""
     incidence = incidence_matrix(hg, weighted=weighted)
 
@@ -37,9 +35,7 @@ def bipartite_adjacency_matrix(
     )
 
 
-def clique_adjacency_matrix(
-    hg, weighted: bool = False
-) -> csr_matrix:
+def clique_adjacency_matrix(hg, weighted: bool = False) -> csr_matrix:
     """Build the adjacency matrix of the clique projection."""
     incidence = incidence_matrix(hg, weighted=weighted)
 
@@ -54,9 +50,7 @@ def clique_adjacency_matrix(
     return adjacency.tocsr()
 
 
-def node_degree_matrix(
-    hg, weighted: bool = False
-) -> csr_matrix:
+def node_degree_matrix(hg, weighted: bool = False) -> csr_matrix:
     """Return a diagonal matrix of node degrees."""
     adjacency = clique_adjacency_matrix(hg, weighted=weighted)
 
