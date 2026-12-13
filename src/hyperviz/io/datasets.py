@@ -1,8 +1,6 @@
-
 """Built-in datasets for hypergraph analysis."""
 
 from hyperviz.core.hypergraph import Hypergraph
-
 
 _DATASETS = {
     "toy": {
@@ -73,9 +71,7 @@ def load_dataset(name: str) -> Hypergraph:
 
     if name not in _DATASETS:
         available = ", ".join(list_datasets())
-        raise ValueError(
-            f"Unknown dataset '{name}'. Available datasets: {available}"
-        )
+        raise ValueError(f"Unknown dataset '{name}'. Available datasets: {available}")
 
     dataset = _DATASETS[name]
 

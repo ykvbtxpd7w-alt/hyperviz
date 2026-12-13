@@ -1,4 +1,3 @@
-
 import json
 
 import pytest
@@ -16,10 +15,7 @@ from hyperviz.io import (
 def test_load_csv(tmp_path):
     path = tmp_path / "graph.csv"
     path.write_text(
-        "edge_id,node_id,weight\n"
-        "e1,A,2\n"
-        "e1,B,2\n"
-        "e2,B,1\n",
+        "edge_id,node_id,weight\ne1,A,2\ne1,B,2\ne2,B,1\n",
         encoding="utf-8",
     )
 
@@ -52,9 +48,7 @@ def test_load_json(tmp_path):
 def test_load_hypergraph_csv(tmp_path):
     path = tmp_path / "graph.csv"
     path.write_text(
-        "edge_id,node_id\n"
-        "e1,A\n"
-        "e1,B\n",
+        "edge_id,node_id\ne1,A\ne1,B\n",
         encoding="utf-8",
     )
 
