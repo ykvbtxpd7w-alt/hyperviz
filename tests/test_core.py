@@ -1,4 +1,3 @@
-
 import numpy as np
 import pytest
 
@@ -48,11 +47,13 @@ def test_incidence_matrix():
 
     matrix = hg.incidence_matrix().toarray()
 
-    expected = np.array([
-        [1, 0],
-        [1, 1],
-        [0, 1],
-    ])
+    expected = np.array(
+        [
+            [1, 0],
+            [1, 1],
+            [0, 1],
+        ]
+    )
 
     np.testing.assert_array_equal(matrix, expected)
 
