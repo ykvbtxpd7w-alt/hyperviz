@@ -33,11 +33,16 @@ def spring_layout(
     if len(nodes) == 1:
         return {nodes[0]: (0.0, 0.0)}
 
+    spacing = k if k is not None else 1.8 / math.sqrt(len(nodes))
     graph = clique_projection(hg, weighted=True)
-    raw_pos = nx.spring_layout(graph, seed=seed, k=k, weight="weight")
-    return {
-        node: (float(coords[0]), float(coords[1])) for node, coords in raw_pos.items()
-    }
+    raw_pos = nx.spring_layout(
+        graph,
+        seed=seed,
+        k=spacing,
+        iterations=120,
+        weight="weight",
+    )
+    return {node: (float(coords[0]), float(coords[1])) for node, coords in raw_pos.items()}
 
 
 def circular_layout(hg: Hypergraph) -> dict[NodeId, Position]:
@@ -80,9 +85,7 @@ def kamada_kawai_layout(hg: Hypergraph) -> dict[NodeId, Position]:
 
     graph = clique_projection(hg, weighted=False)
     raw_pos = nx.kamada_kawai_layout(graph)
-    return {
-        node: (float(coords[0]), float(coords[1])) for node, coords in raw_pos.items()
-    }
+    return {node: (float(coords[0]), float(coords[1])) for node, coords in raw_pos.items()}
 
 
 def bipartite_layout(hg: Hypergraph) -> dict[NodeId, Position]:
@@ -101,10 +104,7 @@ def bipartite_layout(hg: Hypergraph) -> dict[NodeId, Position]:
     graph = bipartite_projection(hg)
     top_nodes = [("node", node) for node in nodes]
     raw_pos = nx.bipartite_layout(graph, top_nodes)
-    return {
-        node: (float(raw_pos[("node", node)][0]), float(raw_pos[("node", node)][1]))
-        for node in nodes
-    }
+    return {node: (float(raw_pos[("node", node)][0]), float(raw_pos[("node", node)][1])) for node in nodes}
 
 
 def compute_layout(
@@ -135,6 +135,5 @@ def compute_layout(
         return bipartite_layout(hg)
 
     raise ValueError(
-        f"Unsupported layout '{layout}'. "
-        "Choose from 'spring', 'circular', 'kamada_kawai', or 'bipartite'."
+        f"Unsupported layout '{layout}'. Choose from 'spring', 'circular', 'kamada_kawai', or 'bipartite'."
     )

@@ -26,7 +26,7 @@ def _to_rgba(color: str, alpha: float) -> str:
     return color
 
 
-def _hull_polygon(points: np.ndarray, pad: float = 0.08) -> np.ndarray | None:
+def _hull_polygon(points: np.ndarray, pad: float = 0.06) -> np.ndarray | None:
     """Return expanded convex hull vertices, or None if points are collinear."""
     if len(points) < 3:
         return None
@@ -47,7 +47,7 @@ def _resolve_marker_sizes(
     nodes: list[NodeId],
     node_sizes: Mapping[NodeId, int | float] | float,
     min_size: float = 14.0,
-    max_size: float = 34.0,
+    max_size: float = 32.0,
 ) -> list[float]:
     """Normalize scalar or mapping node sizes into Plotly marker diameters."""
     if isinstance(node_sizes, (int, float)):
@@ -59,9 +59,7 @@ def _resolve_marker_sizes(
         mid = 0.5 * (min_size + max_size)
         return [mid] * len(nodes)
 
-    return [
-        min_size + (val - low) / (high - low) * (max_size - min_size) for val in raw
-    ]
+    return [min_size + (val - low) / (high - low) * (max_size - min_size) for val in raw]
 
 
 def plot_interactive_hypergraph(
@@ -71,7 +69,7 @@ def plot_interactive_hypergraph(
     node_colors: Mapping[NodeId, int | float] | None = None,
     node_sizes: Mapping[NodeId, int | float] | float = 20.0,
     with_labels: bool = True,
-    edge_opacity: float = 0.24,
+    edge_opacity: float = 0.16,
     colorscale: str = "Viridis",
     title: str = "Hypergraph Visualization",
 ) -> go.Figure:
@@ -97,25 +95,23 @@ def plot_interactive_hypergraph(
     if not nodes:
         fig.update_layout(
             title=title,
+            paper_bgcolor="white",
             plot_bgcolor="white",
+            font={"color": "#111111"},
             xaxis={"visible": False},
             yaxis={"visible": False},
         )
         return fig
 
     coords = dict(pos) if pos is not None else compute_layout(hg, layout=layout)
-    palette = pc.qualitative.Set2
+    palette = pc.qualitative.Dark24
 
     for idx, (edge_id, edge_nodes) in enumerate(hg.edges.items()):
         base_color = palette[idx % len(palette)]
         fill_color = _to_rgba(base_color, edge_opacity)
         edge_pts = np.asarray([coords[node] for node in edge_nodes], dtype=float)
         weight = hg.weights.get(edge_id, 1.0)
-        hover_label = (
-            f"Hyperedge: {edge_id}<br>"
-            f"Nodes: {', '.join(str(n) for n in edge_nodes)}<br>"
-            f"Weight: {weight}"
-        )
+        hover_label = f"Hyperedge: {edge_id}<br>Nodes: {', '.join(str(n) for n in edge_nodes)}<br>Weight: {weight}"
 
         polygon = _hull_polygon(edge_pts)
         if polygon is not None:
@@ -127,7 +123,7 @@ def plot_interactive_hypergraph(
                     mode="lines",
                     fill="toself",
                     fillcolor=fill_color,
-                    line={"color": base_color, "width": 1.5},
+                    line={"color": base_color, "width": 1.2},
                     name=str(edge_id),
                     text=hover_label,
                     hoverinfo="text",
@@ -138,15 +134,13 @@ def plot_interactive_hypergraph(
             dist_sq = np.sum(diffs**2, axis=-1)
             i, j = np.unravel_index(int(np.argmax(dist_sq)), dist_sq.shape)
             p1, p2 = edge_pts[i], edge_pts[j]
+            line_color = _to_rgba(base_color, min(1.0, edge_opacity * 2.5))
             fig.add_trace(
                 go.Scatter(
                     x=[float(p1[0]), float(p2[0])],
                     y=[float(p1[1]), float(p2[1])],
                     mode="lines",
-                    line={
-                        "color": _to_rgba(base_color, min(1.0, edge_opacity * 2)),
-                        "width": 10,
-                    },
+                    line={"color": line_color, "width": 8},
                     name=str(edge_id),
                     text=hover_label,
                     hoverinfo="text",
@@ -159,7 +153,7 @@ def plot_interactive_hypergraph(
                     y=[float(edge_pts[0, 1])],
                     mode="markers",
                     marker={
-                        "size": 36,
+                        "size": 34,
                         "color": fill_color,
                         "line": {"color": base_color, "width": 1.5},
                     },
@@ -177,17 +171,13 @@ def plot_interactive_hypergraph(
     hover_texts: list[str] = []
     for node in nodes:
         edges_str = ", ".join(incident_edges[node])
-        metric_line = (
-            f"<br>Metric: {node_colors[node]:.4g}"
-            if node_colors is not None and node in node_colors
-            else ""
-        )
+        metric_line = f"<br>Metric: {node_colors[node]:.4g}" if node_colors is not None and node in node_colors else ""
         hover_texts.append(f"Node: {node}<br>Hyperedges: {edges_str}{metric_line}")
 
     marker_sizes = _resolve_marker_sizes(nodes, node_sizes)
     marker_config: dict[str, object] = {
         "size": marker_sizes,
-        "line": {"color": "white", "width": 2},
+        "line": {"color": "#222222", "width": 1.5},
     }
 
     if node_colors is None:
@@ -196,6 +186,15 @@ def plot_interactive_hypergraph(
         marker_config["color"] = [float(node_colors.get(node, 0.0)) for node in nodes]
         marker_config["colorscale"] = colorscale
         marker_config["showscale"] = True
+        marker_config["colorbar"] = {
+            "title": {"text": "Metric", "side": "top"},
+            "orientation": "h",
+            "y": -0.06,
+            "x": 0.45,
+            "xanchor": "center",
+            "len": 0.5,
+            "thickness": 14,
+        }
 
     fig.add_trace(
         go.Scatter(
@@ -204,6 +203,7 @@ def plot_interactive_hypergraph(
             mode="markers+text" if with_labels else "markers",
             text=[str(node) for node in nodes],
             textposition="top center",
+            textfont={"color": "#111111", "size": 11},
             hovertext=hover_texts,
             hoverinfo="text",
             marker=marker_config,
@@ -212,11 +212,15 @@ def plot_interactive_hypergraph(
     )
 
     fig.update_layout(
-        title=title,
+        title={"text": title, "font": {"color": "#111111", "size": 16}},
+        paper_bgcolor="white",
         plot_bgcolor="white",
+        font={"color": "#111111", "size": 12},
+        height=680,
+        margin={"l": 20, "r": 20, "t": 55, "b": 60},
         hovermode="closest",
         xaxis={"visible": False, "scaleanchor": "y", "scaleratio": 1},
         yaxis={"visible": False},
-        legend={"title": {"text": "Hyperedges"}},
+        legend={"title": {"text": "Hyperedges"}, "x": 1.02, "y": 1.0},
     )
     return fig

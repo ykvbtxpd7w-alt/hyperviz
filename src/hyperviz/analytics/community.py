@@ -51,16 +51,12 @@ def _louvain_one_level(
                 comm_weights[n_comm] = comm_weights.get(n_comm, 0.0) + weight
 
             best_comm = current_comm
-            best_gain = comm_weights[current_comm] - (
-                k_i * float(comm_totals[current_comm]) / total_weight
-            )
+            best_gain = comm_weights[current_comm] - (k_i * float(comm_totals[current_comm]) / total_weight)
 
             for candidate_comm, k_i_in in comm_weights.items():
                 if candidate_comm == current_comm:
                     continue
-                gain = k_i_in - (
-                    k_i * float(comm_totals[candidate_comm]) / total_weight
-                )
+                gain = k_i_in - (k_i * float(comm_totals[candidate_comm]) / total_weight)
                 if gain > best_gain + 1e-12:
                     best_gain = gain
                     best_comm = candidate_comm

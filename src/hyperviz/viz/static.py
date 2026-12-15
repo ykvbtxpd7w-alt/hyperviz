@@ -30,8 +30,8 @@ def _draw_capsule(
         [p1[0], p2[0]],
         [p1[1], p2[1]],
         color=color,
-        alpha=min(1.0, alpha * 1.6),
-        linewidth=18.0,
+        alpha=min(1.0, alpha * 1.8),
+        linewidth=16.0,
         solid_capstyle="round",
         zorder=1,
     )
@@ -42,7 +42,7 @@ def _draw_hyperedge_hull(
     points: np.ndarray,
     color: tuple[float, float, float, float],
     alpha: float,
-    pad: float = 0.08,
+    pad: float = 0.06,
 ) -> None:
     """Draw a shaded region enclosing all vertices of a single hyperedge."""
     num_pts = len(points)
@@ -91,8 +91,8 @@ def _draw_hyperedge_hull(
 def _resolve_node_sizes(
     nodes: list[NodeId],
     node_sizes: Mapping[NodeId, int | float] | float,
-    min_size: float = 200.0,
-    max_size: float = 750.0,
+    min_size: float = 220.0,
+    max_size: float = 700.0,
 ) -> list[float]:
     """Normalize scalar or mapping node sizes into Matplotlib scatter areas."""
     if isinstance(node_sizes, (int, float)):
@@ -100,18 +100,11 @@ def _resolve_node_sizes(
 
     raw = [float(node_sizes.get(node, 0.0)) for node in nodes]
     low, high = min(raw), max(raw)
-    if math_isclose(low, high):
+    if abs(high - low) <= 1e-12:
         mid = 0.5 * (min_size + max_size)
         return [mid] * len(nodes)
 
-    return [
-        min_size + (val - low) / (high - low) * (max_size - min_size) for val in raw
-    ]
-
-
-def math_isclose(a: float, b: float, tol: float = 1e-12) -> bool:
-    """Return True if two floating-point values are equal within tolerance."""
-    return abs(a - b) <= tol
+    return [min_size + (val - low) / (high - low) * (max_size - min_size) for val in raw]
 
 
 def plot_hypergraph(
@@ -121,7 +114,7 @@ def plot_hypergraph(
     node_colors: Mapping[NodeId, int | float] | None = None,
     node_sizes: Mapping[NodeId, int | float] | float = 320.0,
     with_labels: bool = True,
-    edge_alpha: float = 0.24,
+    edge_alpha: float = 0.16,
     cmap: str = "tab10",
     title: str | None = None,
     ax: Axes | None = None,
@@ -144,28 +137,29 @@ def plot_hypergraph(
         Tuple of (Figure, Axes) containing the rendered plot.
     """
     if ax is None:
-        fig, ax = plt.subplots(figsize=(8, 6))
+        fig, ax = plt.subplots(figsize=(11, 8))
     else:
         fig = ax.figure
+
+    fig.patch.set_facecolor("white")
+    ax.set_facecolor("white")
 
     nodes = hg.nodes
     if not nodes:
         if title:
-            ax.set_title(title)
+            ax.set_title(title, color="#111111", fontsize=13, fontweight="bold")
         ax.axis("off")
         return fig, ax
 
     coords = dict(pos) if pos is not None else compute_layout(hg, layout=layout)
-    edge_cmap = plt.get_cmap("Set2")
+    edge_cmap = plt.get_cmap("tab20")
     legend_handles: list[Patch] = []
 
     for idx, (edge_id, edge_nodes) in enumerate(hg.edges.items()):
         edge_pts = np.asarray([coords[node] for node in edge_nodes], dtype=float)
-        color = edge_cmap(idx % 8)
+        color = edge_cmap(idx % 20)
         _draw_hyperedge_hull(ax, edge_pts, color=color, alpha=edge_alpha)
-        legend_handles.append(
-            Patch(facecolor=color, edgecolor=color, alpha=0.5, label=str(edge_id))
-        )
+        legend_handles.append(Patch(facecolor=color, edgecolor=color, alpha=0.45, label=str(edge_id)))
 
     xs = [coords[node][0] for node in nodes]
     ys = [coords[node][1] for node in nodes]
@@ -184,38 +178,54 @@ def plot_hypergraph(
         s=sizes,
         c=colors,
         cmap=scatter_cmap,
-        edgecolors="white",
-        linewidths=1.5,
+        edgecolors="#222222",
+        linewidths=1.2,
         zorder=3,
     )
 
     if with_labels:
+        y_span = max(ys) - min(ys) if len(ys) > 1 else 1.0
+        y_offset = 0.032 * (y_span if y_span > 0 else 1.0)
+        label_bbox = {
+            "boxstyle": "round,pad=0.2",
+            "facecolor": "white",
+            "edgecolor": "#dddddd",
+            "alpha": 0.88,
+        }
         for node in nodes:
             x, y = coords[node]
             ax.text(
                 x,
-                y,
+                y + y_offset,
                 str(node),
-                fontsize=9,
+                fontsize=8.5,
                 fontweight="bold",
                 ha="center",
-                va="center",
+                va="bottom",
                 color="#111111",
+                bbox=label_bbox,
                 zorder=4,
             )
 
-    if legend_handles and len(legend_handles) <= 12:
-        ax.legend(
+    if legend_handles and len(legend_handles) <= 18:
+        legend = ax.legend(
             handles=legend_handles,
             title="Hyperedges",
-            loc="upper right",
+            bbox_to_anchor=(1.02, 1.0),
+            loc="upper left",
             frameon=True,
+            facecolor="white",
+            edgecolor="#dddddd",
+            labelcolor="#111111",
+            fontsize=8.5,
         )
+        legend.get_title().set_color("#111111")
 
     if title:
-        ax.set_title(title)
+        ax.set_title(title, color="#111111", fontsize=13, fontweight="bold", pad=14)
 
     ax.set_aspect("equal", adjustable="datalim")
-    ax.margins(0.15)
+    ax.margins(0.18)
     ax.axis("off")
+    fig.tight_layout()
     return fig, ax

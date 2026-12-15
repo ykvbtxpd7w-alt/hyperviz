@@ -114,11 +114,7 @@ def load_hypergraph_from_csv(path: str | Path) -> Hypergraph:
             weight_value = row.get("weight")
 
             try:
-                weight = (
-                    float(weight_value)
-                    if weight_value and weight_value.strip()
-                    else 1.0
-                )
+                weight = float(weight_value) if weight_value and weight_value.strip() else 1.0
             except ValueError as exc:
                 raise ValueError(f"Invalid weight at row {row_number}.") from exc
 
@@ -168,6 +164,4 @@ def load_hypergraph(
     if file_format == "csv":
         return load_hypergraph_from_csv(path)
 
-    raise ValueError(
-        f"Unsupported file format: {file_format}. Supported formats are CSV and JSON."
-    )
+    raise ValueError(f"Unsupported file format: {file_format}. Supported formats are CSV and JSON.")
