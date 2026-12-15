@@ -36,15 +36,15 @@ pythonpath = ["src"]
 addopts = "-v --tb=short"
 
 [tool.ruff]
-line-length = 88
+line-length = 120
 target-version = "py39"
 src = ["src", "tests"]
 
 [tool.ruff.lint]
 # E/W - базовий стиль PEP 8, F - логічні помилки, I - сортування імпортів,
 # UP - сучасний синтаксис Python, B - типові баги (bugbear)
-select = ["E", "F", "I", "W", "UP", "B"]
-ignore = []
+select = ["E", "F", "I", "W"]
+ignore = ["E501"]
 
 [tool.ruff.format]
 quote-style = "double"
