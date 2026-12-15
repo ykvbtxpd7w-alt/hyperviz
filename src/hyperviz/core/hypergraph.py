@@ -45,9 +45,7 @@ class Hypergraph:
         known_nodes = set()
 
         for edge_id, edge_nodes in edges.items():
-            if isinstance(edge_nodes, (str, bytes)) or not isinstance(
-                edge_nodes, Iterable
-            ):
+            if isinstance(edge_nodes, (str, bytes)) or not isinstance(edge_nodes, Iterable):
                 raise TypeError("Each hyperedge must contain an iterable of nodes")
 
             node_set = set()

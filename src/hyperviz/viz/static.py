@@ -104,9 +104,7 @@ def _resolve_node_sizes(
         mid = 0.5 * (min_size + max_size)
         return [mid] * len(nodes)
 
-    return [
-        min_size + (val - low) / (high - low) * (max_size - min_size) for val in raw
-    ]
+    return [min_size + (val - low) / (high - low) * (max_size - min_size) for val in raw]
 
 
 def plot_hypergraph(
@@ -161,9 +159,7 @@ def plot_hypergraph(
         edge_pts = np.asarray([coords[node] for node in edge_nodes], dtype=float)
         color = edge_cmap(idx % 20)
         _draw_hyperedge_hull(ax, edge_pts, color=color, alpha=edge_alpha)
-        legend_handles.append(
-            Patch(facecolor=color, edgecolor=color, alpha=0.45, label=str(edge_id))
-        )
+        legend_handles.append(Patch(facecolor=color, edgecolor=color, alpha=0.45, label=str(edge_id)))
 
     xs = [coords[node][0] for node in nodes]
     ys = [coords[node][1] for node in nodes]

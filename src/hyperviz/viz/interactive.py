@@ -59,9 +59,7 @@ def _resolve_marker_sizes(
         mid = 0.5 * (min_size + max_size)
         return [mid] * len(nodes)
 
-    return [
-        min_size + (val - low) / (high - low) * (max_size - min_size) for val in raw
-    ]
+    return [min_size + (val - low) / (high - low) * (max_size - min_size) for val in raw]
 
 
 def plot_interactive_hypergraph(
@@ -113,11 +111,7 @@ def plot_interactive_hypergraph(
         fill_color = _to_rgba(base_color, edge_opacity)
         edge_pts = np.asarray([coords[node] for node in edge_nodes], dtype=float)
         weight = hg.weights.get(edge_id, 1.0)
-        hover_label = (
-            f"Hyperedge: {edge_id}<br>"
-            f"Nodes: {', '.join(str(n) for n in edge_nodes)}<br>"
-            f"Weight: {weight}"
-        )
+        hover_label = f"Hyperedge: {edge_id}<br>Nodes: {', '.join(str(n) for n in edge_nodes)}<br>Weight: {weight}"
 
         polygon = _hull_polygon(edge_pts)
         if polygon is not None:
@@ -177,11 +171,7 @@ def plot_interactive_hypergraph(
     hover_texts: list[str] = []
     for node in nodes:
         edges_str = ", ".join(incident_edges[node])
-        metric_line = (
-            f"<br>Metric: {node_colors[node]:.4g}"
-            if node_colors is not None and node in node_colors
-            else ""
-        )
+        metric_line = f"<br>Metric: {node_colors[node]:.4g}" if node_colors is not None and node in node_colors else ""
         hover_texts.append(f"Node: {node}<br>Hyperedges: {edges_str}{metric_line}")
 
     marker_sizes = _resolve_marker_sizes(nodes, node_sizes)
