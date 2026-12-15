@@ -33,8 +33,15 @@ def spring_layout(
     if len(nodes) == 1:
         return {nodes[0]: (0.0, 0.0)}
 
+    spacing = k if k is not None else 1.8 / math.sqrt(len(nodes))
     graph = clique_projection(hg, weighted=True)
-    raw_pos = nx.spring_layout(graph, seed=seed, k=k, weight="weight")
+    raw_pos = nx.spring_layout(
+        graph,
+        seed=seed,
+        k=spacing,
+        iterations=120,
+        weight="weight",
+    )
     return {
         node: (float(coords[0]), float(coords[1])) for node, coords in raw_pos.items()
     }
